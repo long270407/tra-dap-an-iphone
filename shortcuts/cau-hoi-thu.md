@@ -1,4 +1,4 @@
-# Câu hỏi thử SnapAnswer AI
+# Câu hỏi thử SnapAnswer
 
 Sao chép khối câu hỏi muốn thử vào ứng dụng Ghi chú. Mở ghi chú sao cho câu hỏi và các phương án đều nằm trong màn hình rồi chạy phím tắt.
 
@@ -12,7 +12,7 @@ C. 512
 D. 1024
 ```
 
-Kết quả mong đợi là **Câu 1: B – 256**, kèm giải thích ngắn.
+Kết quả mong đợi là **1. B** (256).
 
 ## Hai câu hỏi trên cùng màn hình
 
@@ -30,7 +30,7 @@ C. 60
 D. 90
 ```
 
-Kết quả mong đợi theo thứ tự là **Câu 1: C – 42** và **Câu 2: C – 60**.
+Kết quả mong đợi theo thứ tự là **1. C** (42) và **2. C** (60).
 
 ## Câu hỏi thiếu dữ liệu
 
@@ -42,4 +42,4 @@ C. Tháng 3
 D. Tháng 4
 ```
 
-Kết quả mong đợi là **Chưa đủ dữ liệu**, kèm yêu cầu cung cấp biểu đồ hoặc số liệu trong biểu đồ.
+Kết quả mong đợi là **Chưa đủ dữ liệu** vì màn hình thiếu biểu đồ.
