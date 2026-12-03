@@ -27,4 +27,5 @@ jobs:
         run: |
           python3 shortcuts/tao-phim-tat.py SnapAnswer-AI-chua-ky.shortcut
           python3 shortcuts/tao-phim-tat.py --on-device SnapAnswer-Nhanh-chua-ky.shortcut
-          python3 -c 'import plistlib, sys; from pathlib import Path; [plistlib.loads(Path(path).read_bytes()) for path in sys.argv[1:]]' SnapAnswer-AI-chua-ky.shortcut SnapAnswer-Nhanh-chua-ky.shortcut
+          python3 shortcuts/tao-phim-tat.py --groq SnapAnswer-Groq-chua-ky.shortcut
+          python3 -c 'import plistlib, sys; from pathlib import Path; [plistlib.loads(Path(path).read_bytes()) for path in sys.argv[1:]]' ./*.shortcut

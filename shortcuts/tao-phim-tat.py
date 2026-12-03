@@ -36,7 +36,45 @@ def as_text(output, prefix=""):
     }
 
 
-def build_shortcut(prompt, on_device=False):
+def text_token(text):
+    return {"WFSerializationType": "WFTextTokenString", "Value": {"string": text}}
+
+
+def dictionary_field(fields):
+    return {
+        "WFSerializationType": "WFDictionaryFieldValue",
+        "Value": {
+            "WFDictionaryFieldValueItems": [
+                {"WFKey": text_token(key), **dictionary_item(value)}
+                for key, value in fields.items()
+            ],
+        },
+    }
+
+
+def dictionary_item(value):
+    if isinstance(value, int):
+        return {"WFItemType": 3, "WFValue": text_token(str(value))}
+    if isinstance(value, list):
+        return {
+            "WFItemType": 2,
+            "WFValue": {
+                "WFSerializationType": "WFArrayParameterState",
+                "Value": [dictionary_item(item) for item in value],
+            },
+        }
+    if isinstance(value, dict) and "WFSerializationType" not in value:
+        return {
+            "WFItemType": 1,
+            "WFValue": {
+                "WFSerializationType": "WFDictionaryFieldValue",
+                "Value": dictionary_field(value),
+            },
+        }
+    return {"WFItemType": 0, "WFValue": text_token(value) if isinstance(value, str) else value}
+
+
+def build_shortcut(prompt, on_device=False, groq=False):
     screenshot = action(
         "is.workflow.actions.takescreenshot",
         UUID="1036E78C-577B-4346-8BB5-1479DB0E3BE7",
@@ -47,7 +85,17 @@ def build_shortcut(prompt, on_device=False):
         WFImage=as_attachment(output_of(screenshot, "Screenshot")),
     )
     recognized_text = output_of(extract_text, "Text from Image")
-    if on_device:
+    import_questions = []
+    if groq:
+        name = "SnapAnswer Groq"
+        model_steps, answer = groq_steps(recognized_text, prompt)
+        import_questions = [{
+            "ActionIndex": 2,
+            "Category": "Parameter",
+            "ParameterKey": "WFTextActionText",
+            "Text": "Dán khóa API Groq của bạn. Phím tắt lưu khóa này và gửi chữ đọc từ màn hình đến api.groq.com khi chạy.",
+        }]
+    elif on_device:
         ask_model = action(
             "is.workflow.actions.askllm",
             UUID="B0AC39EB-9665-4564-A012-2AFDFDCF13BB",
@@ -74,10 +122,52 @@ def build_shortcut(prompt, on_device=False):
             "WFWorkflowIconStartColor": 2071128575,
         },
         "WFWorkflowTypes": [],
-        "WFWorkflowImportQuestions": [],
+        "WFWorkflowImportQuestions": import_questions,
         "WFWorkflowInputContentItemClasses": [],
         "WFWorkflowActions": [screenshot, extract_text, *model_steps, show_result],
     }
+
+
+def dictionary_lookup(source, key, step_id):
+    return action(
+        "is.workflow.actions.getvalueforkey",
+        UUID=step_id,
+        WFDictionaryKey=key,
+        WFInput=as_attachment(source),
+    )
+
+
+def groq_steps(recognized_text, prompt):
+    api_key = action(
+        "is.workflow.actions.gettext",
+        UUID="43B9312E-EF77-4DB4-A8BD-27B51D39A02E",
+        WFTextActionText="NHAP_KHOA_GROQ",
+    )
+    request = action(
+        "is.workflow.actions.downloadurl",
+        UUID="6834E7AE-B6CC-44B3-8139-17721DD7019C",
+        WFURL="https://api.groq.com/openai/v1/chat/completions",
+        WFHTTPMethod="POST",
+        ShowHeaders=True,
+        WFHTTPHeaders=dictionary_field({"Authorization": as_text(output_of(api_key, "Text"), "Bearer ")}),
+        WFHTTPBodyType="JSON",
+        WFJSONValues=dictionary_field({
+            "model": "openai/gpt-oss-20b",
+            "reasoning_effort": "low",
+            "max_completion_tokens": 384,
+            "messages": [{"role": "user", "content": as_text(recognized_text, prompt)}],
+        }),
+    )
+    choices = dictionary_lookup(output_of(request, "Contents of URL"), "choices", "EEBD5F6A-0E13-4404-BF84-709F33116B8F")
+    first_choice = action(
+        "is.workflow.actions.getitemfromlist",
+        UUID="083C9ED7-6062-4A4A-8D3B-1B5AA4407126",
+        WFItemSpecifier="First Item",
+        WFInput=as_attachment(output_of(choices, "Dictionary Value")),
+    )
+    message = dictionary_lookup(output_of(first_choice, "Item from List"), "message", "4349E94C-A577-42D4-889E-3793D9EFBC5D")
+    answer = dictionary_lookup(output_of(message, "Dictionary Value"), "content", "0B8B4EF0-DEE7-4FAC-B29B-A1EC640179A1")
+    return [api_key, request, choices, first_choice, message, answer], output_of(answer, "Dictionary Value")
 
 
 def chatgpt_steps(recognized_text, prompt):
@@ -106,12 +196,14 @@ def chatgpt_steps(recognized_text, prompt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Đường dẫn tệp .shortcut chưa ký")
-    parser.add_argument("--on-device", action="store_true", help="Tạo bản dùng Apple Intelligence trên iPhone")
+    model = parser.add_mutually_exclusive_group()
+    model.add_argument("--on-device", action="store_true", help="Tạo bản dùng Apple Intelligence trên iPhone")
+    model.add_argument("--groq", action="store_true", help="Tạo bản dùng Groq cho iPhone đời cũ")
     args = parser.parse_args()
 
-    prompt_file = "cau-lenh-nhanh.txt" if args.on_device else "cau-lenh.txt"
+    prompt_file = "cau-lenh-nhanh.txt" if args.on_device or args.groq else "cau-lenh.txt"
     prompt = Path(__file__).with_name(prompt_file).read_text(encoding="utf-8")
-    workflow = build_shortcut(prompt.rstrip() + "\n\n", on_device=args.on_device)
+    workflow = build_shortcut(prompt.rstrip() + "\n\n", on_device=args.on_device, groq=args.groq)
     with args.output.open("wb") as output_file:
         plistlib.dump(workflow, output_file, fmt=plistlib.FMT_BINARY)
 
