@@ -74,7 +74,7 @@ def dictionary_item(value):
     return {"WFItemType": 0, "WFValue": text_token(value) if isinstance(value, str) else value}
 
 
-def build_shortcut(prompt, on_device=False, groq=False):
+def build_shortcut(prompt, on_device=False, groq=False, chatgpt_fast=False):
     screenshot = action(
         "is.workflow.actions.takescreenshot",
         UUID="1036E78C-577B-4346-8BB5-1479DB0E3BE7",
@@ -108,8 +108,8 @@ def build_shortcut(prompt, on_device=False, groq=False):
         model_steps = [ask_model]
         answer = output_of(ask_model, "Response")
     else:
-        name = "SnapAnswer AI"
-        model_steps, answer = chatgpt_steps(recognized_text, prompt)
+        name = "SnapAnswer ChatGPT Gọn" if chatgpt_fast else "SnapAnswer AI"
+        model_steps, answer = chatgpt_steps(recognized_text, prompt, direct=chatgpt_fast)
 
     show_result = action("is.workflow.actions.showresult", Text=as_text(answer))
     return {
@@ -170,12 +170,18 @@ def groq_steps(recognized_text, prompt):
     return [api_key, request, choices, first_choice, message, answer], output_of(answer, "Dictionary Value")
 
 
-def chatgpt_steps(recognized_text, prompt):
-    compose_prompt = action(
-        "is.workflow.actions.gettext",
-        UUID="F71B4ADD-7CD6-4EA5-A180-0A55B5819BD2",
-        WFTextActionText=as_text(recognized_text, prompt),
-    )
+def chatgpt_steps(recognized_text, prompt, direct=False):
+    prompt_input = as_text(recognized_text, prompt)
+    steps = []
+    if not direct:
+        compose_prompt = action(
+            "is.workflow.actions.gettext",
+            UUID="F71B4ADD-7CD6-4EA5-A180-0A55B5819BD2",
+            WFTextActionText=prompt_input,
+        )
+        steps.append(compose_prompt)
+        prompt_input = as_text(output_of(compose_prompt, "Text"))
+
     ask_chatgpt = action(
         "com.openai.chat.AskIntent",
         UUID="B0AC39EB-9665-4564-A012-2AFDFDCF13BB",
@@ -185,12 +191,13 @@ def chatgpt_steps(recognized_text, prompt):
             "Name": "ChatGPT",
             "TeamIdentifier": "2DC432GLL2",
         },
-        prompt=as_text(output_of(compose_prompt, "Text")),
+        prompt=prompt_input,
         newChat=True,
         continuous=False,
         ShowWhenRun=False,
     )
-    return [compose_prompt, ask_chatgpt], output_of(ask_chatgpt, "Ask ChatGPT")
+    steps.append(ask_chatgpt)
+    return steps, output_of(ask_chatgpt, "Ask ChatGPT")
 
 
 def main():
@@ -199,11 +206,22 @@ def main():
     model = parser.add_mutually_exclusive_group()
     model.add_argument("--on-device", action="store_true", help="Tạo bản dùng Apple Intelligence trên iPhone")
     model.add_argument("--groq", action="store_true", help="Tạo bản dùng Groq cho iPhone đời cũ")
+    model.add_argument("--chatgpt-fast", action="store_true", help="Tạo bản ChatGPT chỉ hiện chữ cái đáp án")
     args = parser.parse_args()
 
-    prompt_file = "cau-lenh-nhanh.txt" if args.on_device or args.groq else "cau-lenh.txt"
+    if args.chatgpt_fast:
+        prompt_file = "cau-lenh-chatgpt-gon.txt"
+    elif args.on_device or args.groq:
+        prompt_file = "cau-lenh-nhanh.txt"
+    else:
+        prompt_file = "cau-lenh.txt"
     prompt = Path(__file__).with_name(prompt_file).read_text(encoding="utf-8")
-    workflow = build_shortcut(prompt.rstrip() + "\n\n", on_device=args.on_device, groq=args.groq)
+    workflow = build_shortcut(
+        prompt.rstrip() + "\n\n",
+        on_device=args.on_device,
+        groq=args.groq,
+        chatgpt_fast=args.chatgpt_fast,
+    )
     with args.output.open("wb") as output_file:
         plistlib.dump(workflow, output_file, fmt=plistlib.FMT_BINARY)
 
