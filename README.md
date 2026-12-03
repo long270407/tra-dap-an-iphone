@@ -1,5 +1,7 @@
 # SnapAnswer AI V1 trên iPhone
 
+[Dùng điện thoại Android? Xem hướng dẫn SnapAnswer cho Android.](android/README.md)
+
 Khi đang xem câu hỏi ôn tập, chạy **SnapAnswer AI** để iPhone chụp màn hình, trích xuất chữ, hỏi ChatGPT và hiện đáp án gợi ý bằng tiếng Việt. Bạn có thể thiết lập ngay trên iPhone mà không cần máy Mac, máy chủ, Apple Intelligence hay khóa API.
 
 ## SnapAnswer ChatGPT Gọn cho iPhone 14 trở xuống
