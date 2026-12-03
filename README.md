@@ -2,6 +2,14 @@
 
 Khi đang xem câu hỏi ôn tập, chạy **SnapAnswer AI** để iPhone chụp màn hình, trích xuất chữ, hỏi ChatGPT và hiện đáp án gợi ý bằng tiếng Việt. Bạn có thể thiết lập ngay trên iPhone mà không cần máy Mac, máy chủ, Apple Intelligence hay khóa API.
 
+## SnapAnswer Groq cho iPhone 14 trở xuống
+
+1. [Tạo khóa API Groq](https://console.groq.com/keys) trên tài khoản của bạn.
+2. Trên iPhone, [tải SnapAnswer Groq](https://github.com/long270407/tra-dap-an-iphone/releases/download/snapanswer-groq-v1.0.0/SnapAnswer-Groq.shortcut) và mở trong ứng dụng **Tệp**. Chọn **Thiết lập phím tắt** hoặc **Thêm phím tắt** rồi dán khóa khi được hỏi. Nếu không thấy câu hỏi thiết lập, mở trình sửa và thay `NHAP_KHOA_GROQ` ở tác vụ **Văn bản** bằng khóa của bạn.
+3. Gán **SnapAnswer Groq** vào [Chạm vào mặt sau](#gán-nút-để-chạy-từ-màn-hình-câu-hỏi) rồi chạy với [câu hỏi thử](shortcuts/cau-hoi-thu.md). Lần đầu, iOS có thể hỏi quyền để Phím tắt kết nối `api.groq.com`.
+
+Bản này cần Internet và iPhone hỗ trợ Văn bản trực tiếp, từ **iPhone XS/XR**. Dùng **iOS 17 trở lên** để nhận dạng chữ tiếng Việt. Phím tắt gửi chữ nhận dạng tới Groq và hiển thị mỗi đáp án trên một dòng. Khóa API được lưu trong bản Phím tắt bạn đã cấu hình, vì vậy hãy chia sẻ **liên kết tải ở trên** để người khác tự nhập khóa riêng. [Điều kiện dùng Văn bản trực tiếp](https://support.apple.com/en-in/HT212630) · [Hỗ trợ tiếng Việt trong iOS 17](https://www.apple.com/ios/ios-17/pdf/iOS_All_New_Features.pdf#page=15) · [Giới hạn Groq](https://console.groq.com/docs/rate-limits)
+
 ## Ưu tiên tốc độ với SnapAnswer Nhanh
 
 [Tải SnapAnswer Nhanh](https://github.com/long270407/tra-dap-an-iphone/releases/download/snapanswer-nhanh-v1.0.0/SnapAnswer-Nhanh.shortcut), mở tệp trên iPhone và chọn **Thêm phím tắt**. Gán **SnapAnswer Nhanh** vào Nút Tác vụ hoặc Chạm vào mặt sau. Bản này xử lý chữ bằng mô hình Apple Intelligence ngay trên iPhone và chỉ hiện đáp án, mỗi câu một dòng.
