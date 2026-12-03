@@ -1,52 +1,46 @@
-# Tra đáp án trên iPhone
+# SnapAnswer AI V1 trên iPhone
 
-Ứng dụng SwiftUI đọc câu hỏi từ ảnh chụp màn hình và hiển thị đáp án gợi ý kèm giải thích ngắn bằng tiếng Việt. Bạn có thể chọn ảnh trong ứng dụng hoặc dùng Phím tắt ngay khi đang xem câu hỏi.
+Khi đang xem câu hỏi ôn tập, chạy **SnapAnswer AI** để iPhone chụp màn hình, trích xuất chữ, hỏi ChatGPT và hiện đáp án gợi ý bằng tiếng Việt. Bạn có thể thiết lập ngay trên iPhone mà không cần máy Mac, máy chủ, Apple Intelligence hay khóa API.
 
-## Yêu cầu
+## Chuẩn bị
 
-- Máy Mac có Xcode 26.1 trở lên để biên dịch và ký ứng dụng.
-- iPhone chạy iOS 26.1 trở lên. Để tạo đáp án, iPhone cần hỗ trợ Apple Intelligence, đã bật tính năng này và tải xong mô hình. Ví dụ về thiết bị tương thích là iPhone 15 Pro và iPhone 15 Pro Max. [Danh sách thiết bị và cách bật Apple Intelligence](https://support.apple.com/vi-vn/121115)
-- Tài khoản Apple để dùng tính năng ký tự động của Xcode khi chạy trên iPhone thật.
+- iPhone có Internet và ứng dụng **Phím tắt** của Apple.
+- Ứng dụng **ChatGPT** chính thức, đã mở và đăng nhập. Tìm **Ask ChatGPT** hoặc **Hỏi ChatGPT** trong Phím tắt để kiểm tra tác vụ có trên máy. [Tải ChatGPT từ App Store](https://apps.apple.com/app/chatgpt/id6448311069)
 
-## Tải và cài trên iPhone
+## Tạo phím tắt trong 5 bước
 
-```sh
-git clone https://github.com/long270407/tra-dap-an-iphone.git
-cd tra-dap-an-iphone
-open TraDapAn.xcodeproj
-```
+Mở **Phím tắt**, nhấn **+** rồi đặt tên là **SnapAnswer AI**. Thêm lần lượt các tác vụ sau. Có thể tìm bằng tên tiếng Anh trong ngoặc nếu tên tiếng Việt trên máy khác đôi chút.
 
-1. Kết nối iPhone với máy Mac. Nếu iPhone yêu cầu, hãy tin cậy máy Mac và bật **Chế độ nhà phát triển**.
-2. Trong Xcode, mở target `TraDapAn`, vào **Signing & Capabilities** và chọn **Team** của bạn. Nếu Xcode báo Bundle Identifier đã được sử dụng, đổi `com.long270407.tradapan` thành một định danh riêng.
-3. Chọn iPhone làm thiết bị chạy, nhấn **Run** (`⌘R`) và mở ứng dụng một lần.
-4. Trong ứng dụng, chọn ảnh chụp màn hình có một câu hỏi. Bạn cũng có thể nhập câu hỏi hoặc sửa chữ nhận dạng rồi nhấn **Tra đáp án**.
+| Bước | Tác vụ | Cách nối đầu vào |
+| --- | --- | --- |
+| 1 | **Chụp ảnh màn hình** (*Take Screenshot*) | Tự chụp màn hình tại thời điểm chạy. |
+| 2 | **Trích xuất văn bản từ hình ảnh** (*Extract Text from Image*) | Chọn ảnh do **bước 1** trả về. |
+| 3 | **Văn bản** (*Text*) | Dán [câu lệnh tiếng Việt](shortcuts/cau-lenh.txt). Sau dòng **Nội dung câu hỏi:**, xuống dòng và chèn kết quả của **bước 2** bằng **Chọn biến**. |
+| 4 | **Hỏi ChatGPT** (*Ask ChatGPT*) | Chọn nội dung **Văn bản** của **bước 3**. |
+| 5 | **Hiển thị kết quả** (*Show Result*) | Chọn câu trả lời do **bước 4** trả về. |
 
-## Thiết lập Phím tắt
+Ở bước 3, kết quả trích xuất phải xuất hiện dưới dạng **thẻ biến** trong ô văn bản. Chạm vào ô, đặt con trỏ sau câu lệnh, chọn **Chọn biến** rồi chạm vào thẻ bên dưới tác vụ trích xuất. Gõ tên biến bằng bàn phím sẽ chỉ gửi cái tên đó cho ChatGPT. [Cách chèn biến trong Phím tắt](https://support.apple.com/en-mide/guide/shortcuts/apdd02c2780c/10.0/ios/27)
 
-Trong ứng dụng **Phím tắt**, tạo phím tắt tên **Tra đáp án nhanh** và thêm ba tác vụ theo thứ tự sau. Tên tác vụ có thể khác đôi chút tùy ngôn ngữ iPhone.
+Nếu bước 4 có các tùy chọn tương ứng, hãy bật **cuộc trò chuyện mới** để mỗi lần tra độc lập và thử tắt **hiển thị khi chạy** để giảm việc chuyển ứng dụng. Ở bước 5, bạn có thể dùng **Hiển thị cảnh báo** hoặc **Hiển thị thông báo** nếu muốn. Nhấn **Xong** để lưu.
 
-| Tác vụ | Đầu vào |
-| --- | --- |
-| **Chụp ảnh màn hình** (*Take Screenshot*) | Màn hình hiện tại. |
-| **Tra đáp án từ ảnh** của ứng dụng **Tra đáp án** | Biến đầu ra của **Chụp ảnh màn hình**. |
-| **Hiển thị kết quả** (*Show Result*) | Văn bản đầu ra của **Tra đáp án từ ảnh**. |
+## Gán nút để chạy từ màn hình câu hỏi
 
-Nếu Phím tắt chưa tự nối các tác vụ, chạm vào trường đầu vào của tác vụ thứ hai hoặc thứ ba và chọn biến của tác vụ liền trước. Nếu chưa tìm thấy tác vụ **Tra đáp án từ ảnh**, hãy kiểm tra ứng dụng đã được cài và mở trên iPhone, sau đó mở lại Phím tắt.
+- **Nút Tác vụ.** Trên iPhone có nút này, vào **Cài đặt → Nút Tác vụ → Phím tắt**, chọn **SnapAnswer AI**. Khi đang xem câu hỏi, nhấn giữ nút. [Hướng dẫn của Apple](https://support.apple.com/guide/shortcuts/run-shortcuts-with-the-action-button-apdfea15680b/ios)
+- **Chạm vào mặt sau.** Vào **Cài đặt → Trợ năng → Cảm ứng → Chạm vào mặt sau**. Chọn **Chạm hai lần** hoặc **Chạm ba lần** rồi chọn **SnapAnswer AI**. [Hướng dẫn của Apple](https://support.apple.com/guide/shortcuts/run-shortcuts-tapping-iphone-apd897693606/ios)
+- **Trung tâm điều khiển.** Nếu có điều khiển **Phím tắt**, mở Trung tâm điều khiển, nhấn **+ → Thêm điều khiển → Phím tắt**, rồi gán **SnapAnswer AI**. Nếu kết quả cho thấy iPhone chụp Trung tâm điều khiển, hãy dùng Nút Tác vụ hoặc Chạm vào mặt sau khi đề đang mở. [Hướng dẫn của Apple](https://support.apple.com/en-ie/guide/shortcuts/apd06a9201d4/ios)
 
-- **Nút Tác vụ** trên iPhone có nút này. Mở **Cài đặt → Nút Tác vụ → Phím tắt**, chọn **Tra đáp án nhanh**. Khi câu hỏi đang hiện, nhấn giữ nút để chạy. [Hướng dẫn Nút Tác vụ của Apple](https://support.apple.com/guide/shortcuts/run-shortcuts-with-the-action-button-apdfea15680b/ios)
-- **Chạm vào mặt sau** trên iPhone hỗ trợ. Mở **Cài đặt → Trợ năng → Cảm ứng → Chạm vào mặt sau**, chọn chạm hai hoặc ba lần và gán **Tra đáp án nhanh**. [Hướng dẫn Chạm vào mặt sau của Apple](https://support.apple.com/en-euro/guide/shortcuts/apd897693606/ios)
+## Chạy thử
 
-Khi câu hỏi đang hiện trên màn hình, chạy phím tắt, đọc gợi ý trong hộp kết quả rồi tự chọn đáp án trên màn hình câu hỏi.
+1. Chép [câu hỏi thử đầu tiên](shortcuts/cau-hoi-thu.md) vào **Ghi chú** và để toàn bộ câu hỏi cùng bốn phương án hiện trên màn hình.
+2. Kích hoạt phím tắt bằng nút đã gán. Nếu iOS hỏi quyền ở lần đầu, xem yêu cầu rồi cho phép để chạy thử.
+3. Kết quả mong đợi là **Câu 1: B – 256**, kèm giải thích ngắn. Tài liệu câu hỏi thử có thêm ví dụ nhiều câu và đề thiếu dữ liệu.
 
-## Dữ liệu và phạm vi bản đầu
+Nếu không thấy **Ask ChatGPT**, hãy cập nhật ứng dụng ChatGPT, mở ứng dụng và kiểm tra đăng nhập, sau đó mở lại Phím tắt và tìm trong nhóm tác vụ của **ChatGPT**. Nếu ChatGPT báo thiếu câu hỏi, kiểm tra biến ở bước 3. Bạn có thể tạm thêm **Hiển thị kết quả** ngay sau bước 2 để xem iPhone đã đọc được chữ gì.
 
-Ứng dụng dùng Vision để nhận dạng chữ và Foundation Models để tạo gợi ý trên thiết bị. Mã ứng dụng không gửi ảnh hoặc câu hỏi đến máy chủ và không cần tài khoản AI hay khóa API. Mô hình có thể trả lời sai, nhất là khi ảnh chứa công thức phức tạp, hình vẽ hoặc nhiều câu hỏi. Hãy cắt ảnh sát một câu và đối chiếu chữ nhận dạng nếu cần.
+Phím tắt gửi phần **văn bản trích xuất từ toàn màn hình** tới ChatGPT. Hãy mở màn hình chỉ chứa nội dung bạn muốn gửi. Kết quả có thể sai nếu chữ nhận dạng thiếu hoặc đề dựa vào hình, biểu đồ hay công thức khó đọc. Các bước trong tài liệu cần được chạy thử trên iPhone để kiểm tra quyền, thao tác chạy và hộp kết quả.
 
-## Kiểm tra sau khi cài
+## Chia sẻ cho người khác
 
-1. Nhập `2 + 3 bằng bao nhiêu? A. 4, B. 5, C. 6, D. 7`. Kết quả mong đợi là gợi ý **B. 5**.
-2. Hiện câu hỏi đó trong Ghi chú rồi chạy phím tắt. Kiểm tra hộp kết quả xuất hiện và đối chiếu với kết quả trong ứng dụng.
-3. Chọn ảnh không có chữ. Ứng dụng cần hiển thị thông báo và cho phép chọn ảnh khác.
-4. Chạy trên thiết bị chưa bật Apple Intelligence. Ứng dụng cần giải thích cách bật tính năng và giữ lại chữ đã nhận dạng nếu đọc ảnh thành công.
+Bạn có thể gửi README này để người khác tự tạo phím tắt. Sau khi đã tạo và thử trên iPhone, mở trình sửa phím tắt, chọn **Chia sẻ → Sao chép liên kết iCloud** để gửi một bản có thể thêm trực tiếp vào Phím tắt. [Cách chia sẻ phím tắt của Apple](https://support.apple.com/en-gb/guide/shortcuts/apdf01f8c054/ios)
 
-Giấy phép [MIT](LICENSE).
+Kho cũng có [ứng dụng SwiftUI xử lý trên thiết bị](docs/ung-dung-swiftui.md), sử dụng Xcode và Apple Intelligence. Giấy phép [MIT](LICENSE).
