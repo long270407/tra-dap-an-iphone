@@ -2,6 +2,12 @@
 
 Khi đang xem câu hỏi ôn tập, chạy **SnapAnswer AI** để iPhone chụp màn hình, trích xuất chữ, hỏi ChatGPT và hiện đáp án gợi ý bằng tiếng Việt. Bạn có thể thiết lập ngay trên iPhone mà không cần máy Mac, máy chủ, Apple Intelligence hay khóa API.
 
+## SnapAnswer ChatGPT Gọn cho iPhone 14 trở xuống
+
+[Tải SnapAnswer ChatGPT Gọn đã ký](https://github.com/long270407/tra-dap-an-iphone/releases/download/snapanswer-chatgpt-gon-v1.0.0/SnapAnswer-ChatGPT-Gon.shortcut) trên iPhone, mở tệp và chọn **Thêm phím tắt**. Dùng phiên đăng nhập ChatGPT hiện có rồi gán **SnapAnswer ChatGPT Gọn** vào [Chạm vào mặt sau](#gán-nút-để-chạy-từ-màn-hình-câu-hỏi).
+
+Phím tắt đưa chữ nhận dạng trực tiếp vào **Hỏi ChatGPT** và chỉ yêu cầu số câu cùng chữ cái đáp án, ví dụ `1. B`. Cần Internet và ứng dụng ChatGPT có tác vụ **Hỏi ChatGPT**. Ứng dụng hiện yêu cầu iOS 18 trở lên. Thời gian chờ vẫn phụ thuộc vào kết nối và thời gian xử lý của ChatGPT. [Yêu cầu ứng dụng ChatGPT](https://apps.apple.com/vn/app/chatgpt/id6448311069)
+
 ## SnapAnswer Groq cho iPhone 14 trở xuống
 
 1. [Tạo khóa API Groq](https://console.groq.com/keys) trên tài khoản của bạn.
