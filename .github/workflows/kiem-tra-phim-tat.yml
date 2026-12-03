@@ -1,0 +1,28 @@
+name: Kiểm tra Phím tắt SnapAnswer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/kiem-tra-phim-tat.yml
+      - shortcuts/tao-phim-tat.py
+      - shortcuts/cau-lenh.txt
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Kiểm tra tệp được tạo từ mã nguồn
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Tạo và kiểm tra tệp Phím tắt
+        run: |
+          python3 shortcuts/tao-phim-tat.py SnapAnswer-AI-chua-ky.shortcut
+          python3 -c 'import plistlib; from pathlib import Path; plistlib.loads(Path("SnapAnswer-AI-chua-ky.shortcut").read_bytes())'
