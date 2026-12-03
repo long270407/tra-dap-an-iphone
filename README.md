@@ -43,4 +43,13 @@ Phím tắt gửi phần **văn bản trích xuất từ toàn màn hình** tớ
 
 Bạn có thể gửi README này để người khác tự tạo phím tắt. Sau khi đã tạo và thử trên iPhone, mở trình sửa phím tắt, chọn **Chia sẻ → Sao chép liên kết iCloud** để gửi một bản có thể thêm trực tiếp vào Phím tắt. [Cách chia sẻ phím tắt của Apple](https://support.apple.com/en-gb/guide/shortcuts/apdf01f8c054/ios)
 
+## Tạo tệp Phím tắt từ mã nguồn
+
+Nếu có máy Mac với Python 3 và Phím tắt, chạy các lệnh sau ở thư mục gốc của kho. Bước thứ hai yêu cầu công cụ của Apple ký tệp ở chế độ ai cũng có thể nhập. Tệp chưa ký dùng để kiểm tra hoặc ký trên Mac. [Cách ký bằng lệnh `shortcuts sign`](https://support.apple.com/en-hk/guide/shortcuts-mac/-apd455c82f02/mac)
+
+```sh
+python3 shortcuts/tao-phim-tat.py SnapAnswer-AI-chua-ky.shortcut
+shortcuts sign --mode anyone --input SnapAnswer-AI-chua-ky.shortcut --output SnapAnswer-AI.shortcut
+```
+
 Kho cũng có [ứng dụng SwiftUI xử lý trên thiết bị](docs/ung-dung-swiftui.md), sử dụng Xcode và Apple Intelligence. Giấy phép [MIT](LICENSE).
