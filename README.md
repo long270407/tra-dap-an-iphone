@@ -2,6 +2,12 @@
 
 Khi đang xem câu hỏi ôn tập, chạy **SnapAnswer AI** để iPhone chụp màn hình, trích xuất chữ, hỏi ChatGPT và hiện đáp án gợi ý bằng tiếng Việt. Bạn có thể thiết lập ngay trên iPhone mà không cần máy Mac, máy chủ, Apple Intelligence hay khóa API.
 
+## Ưu tiên tốc độ với SnapAnswer Nhanh
+
+[Tải SnapAnswer Nhanh](https://github.com/long270407/tra-dap-an-iphone/releases/download/snapanswer-nhanh-v1.0.0/SnapAnswer-Nhanh.shortcut), mở tệp trên iPhone và chọn **Thêm phím tắt**. Gán **SnapAnswer Nhanh** vào Nút Tác vụ hoặc Chạm vào mặt sau. Bản này xử lý chữ bằng mô hình Apple Intelligence ngay trên iPhone và chỉ hiện đáp án, mỗi câu một dòng.
+
+Cần iOS 26.1 trở lên, iPhone hỗ trợ Apple Intelligence và mô hình đã tải xong. Trong trình sửa Phím tắt, tác vụ **Sử dụng mô hình** cần hiện **Trên thiết bị**. Bản **SnapAnswer AI** dùng ChatGPT bên dưới có thể cài song song để dùng trên máy chưa hỗ trợ hoặc để đọc giải thích. [Yêu cầu Apple Intelligence](https://support.apple.com/en-la/121115) · [Cách dùng mô hình trong Phím tắt](https://support.apple.com/en-gb/guide/iphone/iph78c41eaf8/ios)
+
 ## Cài bản đóng gói sẵn
 
 1. Trên iPhone, [tải SnapAnswer-AI.shortcut](https://github.com/long270407/tra-dap-an-iphone/releases/download/snapanswer-v1.1.0/SnapAnswer-AI.shortcut).
