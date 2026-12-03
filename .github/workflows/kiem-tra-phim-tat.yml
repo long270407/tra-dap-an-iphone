@@ -8,6 +8,7 @@ on:
       - .github/workflows/kiem-tra-phim-tat.yml
       - shortcuts/tao-phim-tat.py
       - shortcuts/cau-lenh.txt
+      - shortcuts/cau-lenh-nhanh.txt
 
 permissions:
   contents: read
@@ -25,4 +26,5 @@ jobs:
       - name: Tạo và kiểm tra tệp Phím tắt
         run: |
           python3 shortcuts/tao-phim-tat.py SnapAnswer-AI-chua-ky.shortcut
-          python3 -c 'import plistlib; from pathlib import Path; plistlib.loads(Path("SnapAnswer-AI-chua-ky.shortcut").read_bytes())'
+          python3 shortcuts/tao-phim-tat.py --on-device SnapAnswer-Nhanh-chua-ky.shortcut
+          python3 -c 'import plistlib, sys; from pathlib import Path; [plistlib.loads(Path(path).read_bytes()) for path in sys.argv[1:]]' SnapAnswer-AI-chua-ky.shortcut SnapAnswer-Nhanh-chua-ky.shortcut
