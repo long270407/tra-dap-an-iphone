@@ -221,7 +221,7 @@ public final class MainActivity extends Activity {
             android.widget.Toast.makeText(this, "Đã sao chép. Hãy dán và gửi trong ChatGPT.",
                     android.widget.Toast.LENGTH_LONG).show();
         } catch (android.content.ActivityNotFoundException exception) {
-            status.setText("Đã sao chép câu hỏi. Hãy mở ChatGPT, dán và gửi.");
+            status.setText(R.string.chatgpt_prompt_copied);
             status.setVisibility(View.VISIBLE);
         }
     }

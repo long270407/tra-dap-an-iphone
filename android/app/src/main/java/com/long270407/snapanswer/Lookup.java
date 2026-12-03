@@ -1,5 +1,6 @@
 package com.long270407.snapanswer;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -19,6 +20,7 @@ import java.util.concurrent.Executors;
 final class Lookup {
     record State(String text, String answer, String status, boolean busy) {}
 
+    @SuppressLint("StaticFieldLeak") // Chỉ giữ context của ứng dụng, có cùng vòng đời với tiến trình.
     private static Lookup instance;
 
     static Lookup get(Context context) {

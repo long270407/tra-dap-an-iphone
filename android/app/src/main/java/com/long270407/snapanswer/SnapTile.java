@@ -1,5 +1,6 @@
 package com.long270407.snapanswer;
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Build;
@@ -25,7 +26,14 @@ public final class SnapTile extends TileService {
             startActivityAndCollapse(PendingIntent.getActivity(this, 32, intent,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         } else {
-            startActivityAndCollapse(intent);
+            openConsentBeforeAndroid14(intent);
         }
+    }
+
+    // Phiên bản nhận PendingIntent chỉ có từ Android 14.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    @SuppressWarnings("deprecation")
+    private void openConsentBeforeAndroid14(Intent intent) {
+        startActivityAndCollapse(intent);
     }
 }
