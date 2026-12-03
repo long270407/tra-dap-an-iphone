@@ -20,6 +20,8 @@ import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.WindowManager;
 
+import java.nio.ByteBuffer;
+
 public final class ScreenCaptureService extends Service {
     static final String CONSENT_DATA = "com.long270407.snapanswer.CONSENT_DATA";
     private static final int MAX_EDGE = 2_560;
@@ -107,16 +109,28 @@ public final class ScreenCaptureService extends Service {
         try (Image frame = source.acquireLatestImage()) {
             if (frame == null) return;
             Image.Plane plane = frame.getPlanes()[0];
-            int paddedWidth = plane.getRowStride() / plane.getPixelStride();
-            Bitmap padded = Bitmap.createBitmap(paddedWidth, frame.getHeight(), Bitmap.Config.ARGB_8888);
+            int width = frame.getWidth();
+            int height = frame.getHeight();
+            int rowBytes = width * plane.getPixelStride();
+            ByteBuffer pixels = plane.getBuffer();
+            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
             try {
-                padded.copyPixelsFromBuffer(plane.getBuffer());
-                bitmap = Bitmap.createBitmap(padded, 0, 0, frame.getWidth(), frame.getHeight());
+                if (plane.getRowStride() != rowBytes) {
+                    // Một số vùng đệm không chứa phần đệm sau hàng cuối cùng.
+                    ByteBuffer packed = ByteBuffer.allocateDirect(rowBytes * height);
+                    for (int row = 0; row < height; row++) {
+                        int position = row * plane.getRowStride();
+                        pixels.limit(position + rowBytes).position(position);
+                        packed.put(pixels);
+                    }
+                    packed.flip();
+                    pixels = packed;
+                }
+                bitmap.copyPixelsFromBuffer(pixels);
             } catch (RuntimeException exception) {
-                padded.recycle();
+                bitmap.recycle();
                 throw exception;
             }
-            if (bitmap != padded) padded.recycle();
         } catch (RuntimeException exception) {
             complete(null);
             return;
