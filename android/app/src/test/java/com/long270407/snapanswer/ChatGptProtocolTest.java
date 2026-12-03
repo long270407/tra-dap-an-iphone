@@ -36,22 +36,22 @@ public final class ChatGptProtocolTest {
     @Test public void verifiesSignedIdentityAndRejectsAnotherClientOrNonce() throws Exception {
         String token = signedIdentity(System.currentTimeMillis() / 1_000L + 60);
         assertEquals("example-subject", ChatGptOAuth.verifyIdentity(token, "oaiapp_fixture", "nonce-fixture", keys).getString("sub"));
-        assertThrows(AnswerClient.RequestError.class,
+        assertThrows(ChatGptApi.RequestError.class,
                 () -> ChatGptOAuth.verifyIdentity(token, "oaiapp_wrong", "nonce-fixture", keys));
-        assertThrows(AnswerClient.RequestError.class,
+        assertThrows(ChatGptApi.RequestError.class,
                 () -> ChatGptOAuth.verifyIdentity(token, "oaiapp_fixture", "wrong", keys));
     }
 
     @Test public void rejectsExpiredOrTamperedIdentity() throws Exception {
         String expired = signedIdentity(System.currentTimeMillis() / 1_000L - 10);
-        assertThrows(AnswerClient.RequestError.class,
+        assertThrows(ChatGptApi.RequestError.class,
                 () -> ChatGptOAuth.verifyIdentity(expired, "oaiapp_fixture", "nonce-fixture", keys));
         String token = signedIdentity(System.currentTimeMillis() / 1_000L + 60);
         String[] pieces = token.split("\\.");
         JSONObject claims = new JSONObject(new String(Base64.getUrlDecoder().decode(pieces[1]), StandardCharsets.UTF_8));
         claims.put("email", "attacker@example.com");
         String tampered = pieces[0] + "." + encode(claims) + "." + pieces[2];
-        assertThrows(AnswerClient.RequestError.class,
+        assertThrows(ChatGptApi.RequestError.class,
                 () -> ChatGptOAuth.verifyIdentity(tampered, "oaiapp_fixture", "nonce-fixture", keys));
     }
 
@@ -60,7 +60,7 @@ public final class ChatGptProtocolTest {
         String second = event("{\"type\":\"response.output_text.delta\",\"delta\":\" – 256\"}");
         String completed = event("{\"type\":\"response.completed\"}");
         assertEquals("1. B – 256", ChatGptApi.readAnswer(reader(first + second + completed)));
-        assertThrows(AnswerClient.RequestError.class, () -> ChatGptApi.readAnswer(reader(first + second)));
+        assertThrows(ChatGptApi.RequestError.class, () -> ChatGptApi.readAnswer(reader(first + second)));
         var error = assertThrows(ChatGptApi.ResponseError.class, () -> ChatGptApi.readAnswer(reader(first + event(
                 "{\"type\":\"response.failed\",\"response\":{\"error\":{\"code\":\"subscription_sharing_usage_limit_exceeded\"}}}"))));
         assertEquals("subscription_sharing_usage_limit_exceeded", error.code);

@@ -82,18 +82,12 @@ final class ChatGptAccess {
         return null;
     }
 
-    boolean preferred() { return preferences.getBoolean("prefer-chatgpt", false); }
-
-    void preferChatGpt(boolean enabled) {
-        preferences.edit().putBoolean("prefer-chatgpt", enabled).apply();
-    }
-
-    String hostId() throws AnswerClient.RequestError {
+    String hostId() throws ChatGptApi.RequestError {
         String host = preferences.getString("host", "");
         if (!host.isEmpty()) return host;
         host = "urn:uuid:" + UUID.randomUUID();
         if (!preferences.edit().putString("host", host).commit()) {
-            throw new AnswerClient.RequestError("Không lưu được thông tin thiết bị để kết nối ChatGPT.");
+            throw new ChatGptApi.RequestError("Không lưu được thông tin thiết bị để kết nối ChatGPT.");
         }
         return host;
     }
@@ -115,7 +109,6 @@ final class ChatGptAccess {
         }
         update(profile, profile.client());
         modelByClient.remove(profile.client());
-        if (profile.enabled()) preferChatGpt(true);
         return firstUse;
     }
 
@@ -123,11 +116,10 @@ final class ChatGptAccess {
         for (Profile profile : session.profiles()) {
             if (profile.client().equals(selected.client()) && profile.enabled()) {
                 update(profile, profile.client());
-                preferChatGpt(true);
                 return;
             }
         }
-        throw new AnswerClient.RequestError("Hãy đăng nhập lại để bật tra tự động cho tài khoản này.");
+        throw new ChatGptApi.RequestError("Hãy đăng nhập lại để bật tra tự động cho tài khoản này.");
     }
 
     synchronized boolean signOut() throws Exception {
@@ -148,8 +140,8 @@ final class ChatGptAccess {
 
     synchronized String lookup(String text, String expectedClient) throws Exception {
         Profile profile = active();
-        if (profile == null || !profile.enabled() || !profile.client().equals(expectedClient) || !preferred()) {
-            throw new AnswerClient.RequestError("Hãy kết nối và cấp quyền dùng gói ChatGPT trong SnapAnswer.");
+        if (profile == null || !profile.enabled() || !profile.client().equals(expectedClient)) {
+            throw new ChatGptApi.RequestError("Hãy kết nối và cấp quyền dùng gói ChatGPT trong SnapAnswer.");
         }
         if (profile.expiresAt() <= System.currentTimeMillis() + 30_000) profile = refresh(profile);
         try {
@@ -166,7 +158,7 @@ final class ChatGptAccess {
     }
 
     private Profile refresh(Profile profile) throws Exception {
-        if (profile.refresh().isEmpty()) throw new AnswerClient.RequestError("Phiên ChatGPT đã hết hạn. Hãy kết nối lại.");
+        if (profile.refresh().isEmpty()) throw new ChatGptApi.RequestError("Phiên ChatGPT đã hết hạn. Hãy kết nối lại.");
         try {
             JSONObject tokens = ChatGptApi.token("grant_type", "refresh_token", "client_id", profile.client(),
                     "refresh_token", profile.refresh(), "resource", ChatGptApi.RESOURCE);
@@ -174,13 +166,13 @@ final class ChatGptAccess {
                     tokens.getString("access_token"), tokens.getString("refresh_token"),
                     tokens.optString("scope", profile.scopes()), expiry(tokens), profile.welcomed());
             update(next, profile.client());
-            if (!next.enabled()) throw new AnswerClient.RequestError("Quyền dùng gói ChatGPT đã thay đổi. Hãy kết nối lại.");
+            if (!next.enabled()) throw new ChatGptApi.RequestError("Quyền dùng gói ChatGPT đã thay đổi. Hãy kết nối lại.");
             return next;
         } catch (ChatGptApi.ResponseError error) {
             if (error.code.equals("invalid_grant") || error.code.equals("invalid_refresh_token")
                     || error.code.equals("token_expired") || error.code.startsWith("refresh_token_")) {
                 update(profile.disconnected(), profile.client());
-                throw new AnswerClient.RequestError("Phiên ChatGPT đã hết hạn. Hãy kết nối lại.");
+                throw new ChatGptApi.RequestError("Phiên ChatGPT đã hết hạn. Hãy kết nối lại.");
             }
             throw error;
         }

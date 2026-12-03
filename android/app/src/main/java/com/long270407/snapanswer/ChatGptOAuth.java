@@ -87,7 +87,7 @@ final class ChatGptOAuth implements AutoCloseable {
                 "resource", ChatGptApi.RESOURCE);
         JSONObject identity = verifyIdentity(tokens.getString("id_token"), callback.clientId(), nonce, ChatGptApi.keys());
         if (!existingSubject.isEmpty() && !existingSubject.equals(identity.getString("sub"))) {
-            throw new AnswerClient.RequestError("Bạn đã chọn tài khoản khác. Hãy chọn Thêm tài khoản để kết nối tài khoản đó.");
+            throw new ChatGptApi.RequestError("Bạn đã chọn tài khoản khác. Hãy chọn Thêm tài khoản để kết nối tài khoản đó.");
         }
         return new Authorization(callback.clientId(), identity, tokens);
     }
@@ -104,7 +104,7 @@ final class ChatGptOAuth implements AutoCloseable {
                 }
                 if (request.getQueryParameter("error") != null) {
                     respond(browser, 200, "Chưa cấp quyền. Bạn có thể quay lại SnapAnswer.");
-                    throw new AnswerClient.RequestError("Chưa cấp quyền ChatGPT. Bạn có thể vào Kết nối ChatGPT để thử lại.");
+                    throw new ChatGptApi.RequestError("Chưa cấp quyền ChatGPT. Bạn có thể vào Kết nối ChatGPT để thử lại.");
                 }
 
                 String code = request.getQueryParameter("code");
@@ -113,7 +113,7 @@ final class ChatGptOAuth implements AutoCloseable {
                 if (code == null || code.isEmpty() || client == null || !client.matches("[A-Za-z0-9_-]{4,160}")
                         || DYNAMIC.equals(client) || (issued != null && !issued.equals(client))) {
                     respond(browser, 400, "Phản hồi đăng nhập chưa đầy đủ. Hãy quay lại SnapAnswer.");
-                    throw new AnswerClient.RequestError("ChatGPT trả về thông tin đăng nhập chưa đầy đủ.");
+                    throw new ChatGptApi.RequestError("ChatGPT trả về thông tin đăng nhập chưa đầy đủ.");
                 }
                 respond(browser, 200, "Đã nhận xác nhận từ ChatGPT. Quay lại SnapAnswer để xem kết quả kết nối.");
                 return new Callback(code, client);
@@ -121,7 +121,7 @@ final class ChatGptOAuth implements AutoCloseable {
                 // Chờ trình duyệt trả về trong giới hạn thời gian ở trên.
             }
         }
-        throw new AnswerClient.RequestError("Đã hết thời gian kết nối. Hãy mở Kết nối ChatGPT và thử lại.");
+        throw new ChatGptApi.RequestError("Đã hết thời gian kết nối. Hãy mở Kết nối ChatGPT và thử lại.");
     }
 
     private static Uri readCallback(InputStream input) throws IOException {
@@ -208,8 +208,8 @@ final class ChatGptOAuth implements AutoCloseable {
         return new JSONObject(new String(BASE64_DECODER.decode(encoded), StandardCharsets.UTF_8));
     }
 
-    private static AnswerClient.RequestError invalidIdentity() {
-        return new AnswerClient.RequestError("Không xác minh được đăng nhập ChatGPT. Hãy bắt đầu lại từ SnapAnswer.");
+    private static ChatGptApi.RequestError invalidIdentity() {
+        return new ChatGptApi.RequestError("Không xác minh được đăng nhập ChatGPT. Hãy bắt đầu lại từ SnapAnswer.");
     }
 
     private static String random() {

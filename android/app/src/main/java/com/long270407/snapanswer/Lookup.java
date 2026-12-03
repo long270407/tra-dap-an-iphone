@@ -34,7 +34,6 @@ final class Lookup {
     private final ExecutorService work = Executors.newFixedThreadPool(2);
     private final TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
     private final List<Runnable> listeners = new ArrayList<>();
-    final EncryptedValue groqKey;
     final ChatGptAccess chatGpt;
     private State state = new State("", "", "", false);
     private int generation;
@@ -44,7 +43,6 @@ final class Lookup {
 
     private Lookup(Context context) {
         this.context = context;
-        groqKey = new EncryptedValue(context, "groq", "snapanswer-groq");
         chatGpt = new ChatGptAccess(context);
     }
 
@@ -74,7 +72,6 @@ final class Lookup {
     }
 
     boolean canLookup() {
-        if (!chatGpt.preferred()) return groqKey.exists();
         var profile = chatGpt.active();
         return profile != null && profile.enabled();
     }
@@ -185,8 +182,9 @@ final class Lookup {
             String text = task.isSuccessful() ? task.getResult().getText().trim() : "";
             if (text.isEmpty()) {
                 finish(id, "", "", "Chưa đọc được chữ. Hãy mở câu hỏi rõ hơn rồi thử lại.", fromTile);
-            } else if (fromTile && canLookup()) {
-                startLookup(id, text, true);
+            } else if (fromTile) {
+                if (canLookup()) startLookup(id, text, true);
+                else finish(id, text, "", "Kết nối và cấp quyền dùng gói ChatGPT để tra nhanh.", true);
             } else {
                 finish(id, text, "", "Đã đọc chữ. Bạn có thể sửa trước khi gửi.", fromTile);
             }
@@ -195,17 +193,16 @@ final class Lookup {
 
     void lookup() {
         String text = state.text().trim();
-        if (!text.isEmpty()) startLookup(++generation, text, false);
+        if (!text.isEmpty() && canLookup()) startLookup(++generation, text, false);
     }
 
     private void startLookup(int id, String text, boolean fromTile) {
-        boolean useChatGpt = chatGpt.preferred();
         var profile = chatGpt.active();
         String selectedClient = profile == null ? "" : profile.client();
-        set(new State(text, "", useChatGpt ? "Đang hỏi ChatGPT…" : "Đang hỏi Groq…", true));
+        set(new State(text, "", "Đang hỏi ChatGPT…", true));
         work.execute(() -> {
             try {
-                String result = useChatGpt ? chatGpt.lookup(text, selectedClient) : lookupGroq(text);
+                String result = chatGpt.lookup(text, selectedClient);
                 main.post(() -> finish(id, text, result, "", fromTile));
             } catch (Exception exception) {
                 String message = errorMessage(exception, "Chưa nhận được đáp án. Hãy kiểm tra kết nối và thử lại.");
@@ -214,18 +211,8 @@ final class Lookup {
         });
     }
 
-    private String lookupGroq(String text) throws Exception {
-        String key;
-        try {
-            key = groqKey.load();
-        } catch (Exception exception) {
-            throw new AnswerClient.RequestError("Không mở được khóa đã lưu. Hãy nhập lại khóa Groq.");
-        }
-        return AnswerClient.lookup(key, text);
-    }
-
     private static String errorMessage(Exception exception, String fallback) {
-        if (exception instanceof AnswerClient.RequestError) return exception.getMessage();
+        if (exception instanceof ChatGptApi.RequestError) return exception.getMessage();
         if (exception instanceof ChatGptApi.ResponseError error) return error.userMessage();
         return fallback;
     }
