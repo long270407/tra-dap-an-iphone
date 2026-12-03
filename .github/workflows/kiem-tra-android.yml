@@ -42,7 +42,7 @@ jobs:
       - name: Kiểm tra và biên dịch
         working-directory: android
         run: |
-          if ! gradle --no-daemon :app:lintRelease :app:assembleRelease; then
+          if ! gradle --no-daemon :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease; then
             report=app/build/reports/lint-results-release.txt
             if [ -f "$report" ]; then cat "$report"; fi
             exit 1
