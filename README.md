@@ -4,11 +4,11 @@ Khi đang xem câu hỏi ôn tập, chạy **SnapAnswer AI** để iPhone chụp
 
 ## Cài bản đóng gói sẵn
 
-1. Trên iPhone, [tải SnapAnswer-AI.shortcut](https://github.com/long270407/tra-dap-an-iphone/releases/download/snapanswer-v1.0.0/SnapAnswer-AI.shortcut).
+1. Trên iPhone, [tải SnapAnswer-AI.shortcut](https://github.com/long270407/tra-dap-an-iphone/releases/download/snapanswer-v1.1.0/SnapAnswer-AI.shortcut).
 2. Mở tệp vừa tải trong **Tệp** và chọn **Thêm phím tắt**. Nếu trình duyệt đã mở Phím tắt, bạn có thể chọn **Thêm phím tắt** ngay ở đó.
 3. Mở ứng dụng ChatGPT và đăng nhập. Sau đó [gán nút chạy nhanh](#gán-nút-để-chạy-từ-màn-hình-câu-hỏi) và [chạy thử](#chạy-thử).
 
-Bản tải xuống đã được ký qua Shortcuty ở chế độ cho mọi người. Có thể xem mã SHA-256 và ghi chú tại [trang phát hành](https://github.com/long270407/tra-dap-an-iphone/releases/tag/snapanswer-v1.0.0).
+Bản 1.1 để đáp án và lý do ngắn trên cùng một dòng để giảm thời gian chờ phần trả lời. Có thể xem ghi chú và mã SHA-256 của tệp đã ký qua Shortcuty tại [trang phát hành](https://github.com/long270407/tra-dap-an-iphone/releases/tag/snapanswer-v1.1.0).
 
 ## Chuẩn bị
 
