@@ -41,7 +41,12 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Kiểm tra và biên dịch
         working-directory: android
-        run: gradle --no-daemon :app:lintRelease :app:assembleRelease
+        run: |
+          if ! gradle --no-daemon :app:lintRelease :app:assembleRelease; then
+            report=app/build/reports/lint-results-release.txt
+            if [ -f "$report" ]; then cat "$report"; fi
+            exit 1
+          fi
       - name: Lưu APK chưa ký
         uses: actions/upload-artifact@v7
         with:
