@@ -2,6 +2,7 @@ package com.long270407.snapanswer;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Handler;
@@ -33,13 +34,18 @@ final class Lookup {
     private final ExecutorService work = Executors.newFixedThreadPool(2);
     private final TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
     private final List<Runnable> listeners = new ArrayList<>();
-    final GroqKey groqKey;
+    final EncryptedValue groqKey;
+    final ChatGptAccess chatGpt;
     private State state = new State("", "", "", false);
     private int generation;
+    private boolean accountBusy;
+    private boolean showPlanWelcome;
+    private String accountStatus = "";
 
     private Lookup(Context context) {
         this.context = context;
-        groqKey = new GroqKey(context);
+        groqKey = new EncryptedValue(context, "groq", "snapanswer-groq");
+        chatGpt = new ChatGptAccess(context);
     }
 
     State state() { return state; }
@@ -50,7 +56,94 @@ final class Lookup {
 
     private void set(State next) {
         state = next;
+        notifyObservers();
+    }
+
+    private void notifyObservers() {
         for (Runnable listener : new ArrayList<>(listeners)) listener.run();
+    }
+
+    boolean accountBusy() { return accountBusy; }
+
+    String accountStatus() { return accountStatus; }
+
+    boolean takePlanWelcome() {
+        boolean result = showPlanWelcome;
+        showPlanWelcome = false;
+        return result;
+    }
+
+    boolean canLookup() {
+        if (!chatGpt.preferred()) return groqKey.exists();
+        var profile = chatGpt.active();
+        return profile != null && profile.enabled();
+    }
+
+    void connectChatGpt(ChatGptAccess.Profile selected) {
+        if (accountBusy) return;
+        accountBusy = true;
+        accountStatus = "Đang chờ bạn xác nhận trong trình duyệt…";
+        notifyObservers();
+        work.execute(() -> {
+            try (var oauth = new ChatGptOAuth(chatGpt.hostId(), selected == null ? "" : selected.client(),
+                    selected == null ? "" : selected.subject(), selected != null && !selected.enabled())) {
+                main.post(() -> {
+                    try {
+                        context.startActivity(new Intent(Intent.ACTION_VIEW, oauth.authorizationUrl())
+                                .addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (RuntimeException exception) {
+                        oauth.close();
+                    }
+                });
+                boolean firstUse = chatGpt.register(oauth.await());
+                var profile = chatGpt.active();
+                main.post(() -> {
+                    showPlanWelcome = firstUse;
+                    accountFinished(profile.enabled() ? "Đã kết nối ChatGPT." : "Đã đăng nhập. Cần cấp quyền dùng gói ChatGPT để tra tự động.");
+                });
+            } catch (Exception exception) {
+                main.post(() -> accountFinished(errorMessage(exception, "Chưa kết nối được ChatGPT. Hãy thử lại.")));
+            }
+        });
+    }
+
+    void useAccount(ChatGptAccess.Profile selected) {
+        if (!selected.enabled()) {
+            connectChatGpt(selected);
+            return;
+        }
+        updateAccount(() -> {
+            chatGpt.activate(selected);
+            return "Đã chọn tài khoản ChatGPT.";
+        });
+    }
+
+    void disconnectChatGpt() {
+        updateAccount(() -> chatGpt.signOut() ? "Đã ngắt phiên ChatGPT trên SnapAnswer."
+                : "Đã xóa phiên trên SnapAnswer. Hãy kiểm tra Kết nối đăng nhập trong cài đặt ChatGPT để thu hồi quyền từ xa.");
+    }
+
+    private interface AccountAction { String run() throws Exception; }
+
+    private void updateAccount(AccountAction action) {
+        if (accountBusy) return;
+        accountBusy = true;
+        accountStatus = "Đang cập nhật tài khoản ChatGPT…";
+        notifyObservers();
+        work.execute(() -> {
+            try {
+                String message = action.run();
+                main.post(() -> accountFinished(message));
+            } catch (Exception exception) {
+                main.post(() -> accountFinished(errorMessage(exception, "Chưa cập nhật được tài khoản ChatGPT.")));
+            }
+        });
+    }
+
+    private void accountFinished(String message) {
+        accountBusy = false;
+        accountStatus = message;
+        notifyObservers();
     }
 
     void edit(String text) {
@@ -92,7 +185,7 @@ final class Lookup {
             String text = task.isSuccessful() ? task.getResult().getText().trim() : "";
             if (text.isEmpty()) {
                 finish(id, "", "", "Chưa đọc được chữ. Hãy mở câu hỏi rõ hơn rồi thử lại.", fromTile);
-            } else if (fromTile && groqKey.exists()) {
+            } else if (fromTile && canLookup()) {
                 startLookup(id, text, true);
             } else {
                 finish(id, text, "", "Đã đọc chữ. Bạn có thể sửa trước khi gửi.", fromTile);
@@ -106,23 +199,35 @@ final class Lookup {
     }
 
     private void startLookup(int id, String text, boolean fromTile) {
-        set(new State(text, "", "Đang hỏi Groq…", true));
+        boolean useChatGpt = chatGpt.preferred();
+        var profile = chatGpt.active();
+        String selectedClient = profile == null ? "" : profile.client();
+        set(new State(text, "", useChatGpt ? "Đang hỏi ChatGPT…" : "Đang hỏi Groq…", true));
         work.execute(() -> {
             try {
-                String key;
-                try {
-                    key = groqKey.load();
-                } catch (Exception exception) {
-                    throw new AnswerClient.RequestError("Không mở được khóa đã lưu. Hãy nhập lại khóa Groq.");
-                }
-                String result = AnswerClient.lookup(key, text);
+                String result = useChatGpt ? chatGpt.lookup(text, selectedClient) : lookupGroq(text);
                 main.post(() -> finish(id, text, result, "", fromTile));
             } catch (Exception exception) {
-                String message = exception instanceof AnswerClient.RequestError ? exception.getMessage()
-                        : "Chưa nhận được đáp án. Hãy kiểm tra kết nối và thử lại.";
+                String message = errorMessage(exception, "Chưa nhận được đáp án. Hãy kiểm tra kết nối và thử lại.");
                 main.post(() -> finish(id, text, "", message, fromTile));
             }
         });
+    }
+
+    private String lookupGroq(String text) throws Exception {
+        String key;
+        try {
+            key = groqKey.load();
+        } catch (Exception exception) {
+            throw new AnswerClient.RequestError("Không mở được khóa đã lưu. Hãy nhập lại khóa Groq.");
+        }
+        return AnswerClient.lookup(key, text);
+    }
+
+    private static String errorMessage(Exception exception, String fallback) {
+        if (exception instanceof AnswerClient.RequestError) return exception.getMessage();
+        if (exception instanceof ChatGptApi.ResponseError error) return error.userMessage();
+        return fallback;
     }
 
     private void finish(int id, String text, String answer, String status, boolean fromTile) {

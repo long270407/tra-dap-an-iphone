@@ -45,6 +45,9 @@ public final class MainActivity extends Activity {
     private Button groqButton;
     private Button chatGptButton;
     private Button keyButton;
+    private Button connectButton;
+    private Button usageButton;
+    private TextView accountStatus;
     private boolean rendering;
 
     @Override public void onCreate(Bundle savedState) {
@@ -146,6 +149,17 @@ public final class MainActivity extends Activity {
         result.setPadding(dp(16), dp(15), dp(16), dp(15));
         add(content, result, 12);
 
+        LinearLayout account = card();
+        add(content, account, 16);
+        account.addView(label("Tài khoản ChatGPT", 18, INK, true));
+        accountStatus = label("", 14, MUTED, false);
+        accountStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        add(account, accountStatus, 6);
+        connectButton = button("Tiếp tục bằng ChatGPT", false, this::manageChatGpt);
+        add(account, connectButton, 8);
+        usageButton = button("Quản lý lượt ChatGPT", false, this::manageUsage);
+        add(account, usageButton, 8);
+
         keyButton = button("Thiết lập Groq", false, this::editKey);
         add(content, keyButton, 16);
         content.requestFocus();
@@ -164,18 +178,37 @@ public final class MainActivity extends Activity {
         keyButton.setEnabled(!state.busy());
         boolean hasKey = lookup.groqKey.exists();
         boolean hasText = !state.text().trim().isEmpty();
+        var profile = lookup.chatGpt.active();
+        boolean connected = profile != null && profile.enabled();
+        boolean prefersChatGpt = lookup.chatGpt.preferred();
         keyButton.setText(hasKey ? "Quản lý khóa Groq" : "Thiết lập Groq");
-        groqButton.setEnabled(!state.busy() && hasText && hasKey);
+        groqButton.setText(prefersChatGpt ? R.string.lookup_chatgpt : R.string.lookup_groq);
+        groqButton.setEnabled(!state.busy() && hasText && lookup.canLookup());
         chatGptButton.setEnabled(!state.busy() && hasText);
+        connectButton.setEnabled(!lookup.accountBusy() && !state.busy());
+        connectButton.setText(lookup.chatGpt.profiles().isEmpty() ? R.string.continue_chatgpt : R.string.manage_chatgpt);
+        usageButton.setVisibility(connected ? View.VISIBLE : View.GONE);
+        String account = profile == null ? "Kết nối tài khoản ChatGPT sẵn có để tra tự động, không cần khóa API."
+                : profile.label() + "\n" + (connected
+                        ? (prefersChatGpt ? "Đang dùng gói ChatGPT để tra." : "Đã kết nối. Hiện dùng Groq để tra.")
+                        : "Chưa bật quyền dùng gói ChatGPT.");
+        if (!lookup.accountStatus().isEmpty()) account += "\n" + lookup.accountStatus();
+        accountStatus.setText(account);
         progress.setVisibility(state.busy() ? View.VISIBLE : View.GONE);
         String message = state.status();
-        if (message.isEmpty() && !hasKey && state.answer().isEmpty()) {
-            message = "Dùng ChatGPT để tra thủ công, hoặc thiết lập Groq để hiện đáp án trong SnapAnswer.";
+        if (message.isEmpty() && !lookup.canLookup() && state.answer().isEmpty()) {
+            message = "Kết nối ChatGPT hoặc thiết lập Groq để hiện đáp án ngay trong SnapAnswer.";
         }
         status.setText(message);
         status.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
         result.setText(state.answer().isEmpty() ? "" : "Đáp án gợi ý\n" + state.answer());
         result.setVisibility(state.answer().isEmpty() ? View.GONE : View.VISIBLE);
+        if (lookup.takePlanWelcome()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Đang dùng gói ChatGPT của bạn")
+                    .setMessage("Các lượt tra đủ điều kiện sẽ tính vào gói ChatGPT của bạn. Khi bấm ô chụp nhanh, SnapAnswer gửi phần chữ đọc được đến OpenAI để trả lời. Bạn có thể xem hạn mức trong cài đặt ChatGPT.")
+                    .setPositiveButton("Đã hiểu", null).show();
+        }
     }
 
     private void pickImage() {
@@ -226,6 +259,50 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void manageChatGpt() {
+        var profiles = lookup.chatGpt.profiles();
+        if (profiles.isEmpty()) {
+            confirmChatGpt(null);
+            return;
+        }
+        var labels = new java.util.ArrayList<String>();
+        var actions = new java.util.ArrayList<Runnable>();
+        int index = 1;
+        for (var profile : profiles) {
+            labels.add(index++ + ". " + profile.label() + (profile.enabled() ? "" : " · Kết nối lại"));
+            actions.add(() -> {
+                if (profile.enabled()) lookup.useAccount(profile);
+                else confirmChatGpt(profile);
+            });
+        }
+        labels.add("Thêm tài khoản ChatGPT");
+        actions.add(() -> confirmChatGpt(null));
+        if (lookup.chatGpt.active() != null && lookup.chatGpt.active().enabled()) {
+            labels.add("Ngắt phiên ChatGPT đang chọn");
+            actions.add(lookup::disconnectChatGpt);
+        }
+        new AlertDialog.Builder(this).setTitle("Quản lý ChatGPT")
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
+                .setNegativeButton("Đóng", null).show();
+    }
+
+    private void confirmChatGpt(ChatGptAccess.Profile profile) {
+        new AlertDialog.Builder(this)
+                .setTitle("Kết nối ChatGPT")
+                .setMessage("Đăng nhập ở trang chính thức của OpenAI và cho phép SnapAnswer dùng gói ChatGPT. Tính năng tra tự động cần tài khoản đủ điều kiện và sẽ gửi chữ nhận dạng tới OpenAI, kể cả khi bạn tra bằng ô chụp nhanh.")
+                .setPositiveButton(R.string.continue_chatgpt, (dialog, which) -> lookup.connectChatGpt(profile))
+                .setNegativeButton("Hủy", null).show();
+    }
+
+    private void manageUsage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://chatgpt.com/settings/usage")));
+        } catch (android.content.ActivityNotFoundException exception) {
+            status.setText(R.string.open_usage_in_browser);
+            status.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void editKey() {
         EditText field = new EditText(this);
         field.setSingleLine(true);
@@ -253,6 +330,7 @@ public final class MainActivity extends Activity {
             }
             try {
                 lookup.groqKey.save(token);
+                lookup.chatGpt.preferChatGpt(false);
                 dialog.dismiss();
                 render();
             } catch (Exception exception) {

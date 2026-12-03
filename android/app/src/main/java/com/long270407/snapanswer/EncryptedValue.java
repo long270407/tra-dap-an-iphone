@@ -15,13 +15,13 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-final class GroqKey {
-    private static final String ALIAS = "snapanswer-groq";
-
+final class EncryptedValue {
+    private final String alias;
     private final SharedPreferences settings;
 
-    GroqKey(Context context) {
-        settings = context.getSharedPreferences("groq", Context.MODE_PRIVATE);
+    EncryptedValue(Context context, String file, String alias) {
+        this.alias = alias;
+        settings = context.getSharedPreferences(file, Context.MODE_PRIVATE);
     }
 
     boolean exists() {
@@ -54,11 +54,11 @@ final class GroqKey {
     private SecretKey secret(boolean create) throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
-        SecretKey existing = (SecretKey) store.getKey(ALIAS, null);
+        SecretKey existing = (SecretKey) store.getKey(alias, null);
         if (existing != null) return existing;
         if (!create) throw new GeneralSecurityException("Missing key");
         KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-        generator.init(new KeyGenParameterSpec.Builder(ALIAS,
+        generator.init(new KeyGenParameterSpec.Builder(alias,
                 KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)

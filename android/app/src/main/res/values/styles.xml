@@ -1,6 +1,11 @@
 <resources>
     <string name="app_name">SnapAnswer</string>
     <string name="chatgpt_prompt_copied">Đã sao chép câu hỏi. Hãy mở ChatGPT, dán và gửi.</string>
+    <string name="continue_chatgpt">Tiếp tục bằng ChatGPT</string>
+    <string name="manage_chatgpt">Quản lý tài khoản ChatGPT</string>
+    <string name="lookup_chatgpt">Tra bằng ChatGPT</string>
+    <string name="lookup_groq">Tra đáp án</string>
+    <string name="open_usage_in_browser">Mở chatgpt.com/settings/usage trong trình duyệt để xem hạn mức.</string>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#4859CA</item>

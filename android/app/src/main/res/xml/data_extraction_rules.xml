@@ -1,4 +1,12 @@
 <data-extraction-rules>
-    <cloud-backup><exclude domain="sharedpref" path="groq.xml" /></cloud-backup>
-    <device-transfer><exclude domain="sharedpref" path="groq.xml" /></device-transfer>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="groq.xml" />
+        <exclude domain="sharedpref" path="chatgpt-session.xml" />
+        <exclude domain="sharedpref" path="chatgpt.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="groq.xml" />
+        <exclude domain="sharedpref" path="chatgpt-session.xml" />
+        <exclude domain="sharedpref" path="chatgpt.xml" />
+    </device-transfer>
 </data-extraction-rules>
