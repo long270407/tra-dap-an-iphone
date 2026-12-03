@@ -7,8 +7,6 @@ on:
     paths:
       - .github/workflows/kiem-tra-phim-tat.yml
       - shortcuts/tao-phim-tat.py
-      - shortcuts/cau-lenh.txt
-      - shortcuts/cau-lenh-nhanh.txt
       - shortcuts/cau-lenh-chatgpt-gon.txt
 
 permissions:
@@ -24,10 +22,21 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Tạo và kiểm tra tệp Phím tắt
+      - name: Tạo và kiểm tra SnapAnswer ChatGPT Gọn
         run: |
-          python3 shortcuts/tao-phim-tat.py SnapAnswer-AI-chua-ky.shortcut
-          python3 shortcuts/tao-phim-tat.py --on-device SnapAnswer-Nhanh-chua-ky.shortcut
-          python3 shortcuts/tao-phim-tat.py --groq SnapAnswer-Groq-chua-ky.shortcut
-          python3 shortcuts/tao-phim-tat.py --chatgpt-fast SnapAnswer-ChatGPT-Gon-chua-ky.shortcut
-          python3 -c 'import plistlib, sys; from pathlib import Path; [plistlib.loads(Path(path).read_bytes()) for path in sys.argv[1:]]' ./*.shortcut
+          python3 shortcuts/tao-phim-tat.py SnapAnswer-ChatGPT-Gon-chua-ky.shortcut
+          python3 - <<'PY'
+          import plistlib
+
+          with open("SnapAnswer-ChatGPT-Gon-chua-ky.shortcut", "rb") as shortcut:
+              workflow = plistlib.load(shortcut)
+
+          assert workflow["WFWorkflowName"] == "SnapAnswer ChatGPT Gọn"
+          assert not workflow["WFWorkflowImportQuestions"]
+          assert [action["WFWorkflowActionIdentifier"] for action in workflow["WFWorkflowActions"]] == [
+              "is.workflow.actions.takescreenshot",
+              "is.workflow.actions.extracttextfromimage",
+              "com.openai.chat.AskIntent",
+              "is.workflow.actions.showresult",
+          ]
+          PY
