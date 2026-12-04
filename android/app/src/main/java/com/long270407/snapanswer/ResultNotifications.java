@@ -24,6 +24,10 @@ final class ResultNotifications {
         return manager;
     }
 
+    static void prepare(Context context) {
+        channels(context);
+    }
+
     private static PendingIntent openApp(Context context) {
         return PendingIntent.getActivity(context, 31, new Intent(context, MainActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),

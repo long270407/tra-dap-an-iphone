@@ -213,6 +213,7 @@ public final class MainActivity extends Activity {
                 .setTitle("Thêm SnapAnswer vào Cài đặt nhanh")
                 .setMessage("Vuốt xuống để mở Cài đặt nhanh, nhấn Sửa và kéo ô SnapAnswer vào khu vực đang dùng. Khi đề đang mở, chạm ô và xác nhận quyền chụp. Kết quả xuất hiện trong thông báo khi bạn đã cho phép thông báo.")
                 .setPositiveButton("Bật thông báo", (dialog, which) -> {
+                    ResultNotifications.prepare(this);
                     if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                             != PackageManager.PERMISSION_GRANTED) {
                         requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 12);
@@ -242,7 +243,10 @@ public final class MainActivity extends Activity {
         }
         labels.add("Thêm tài khoản ChatGPT");
         actions.add(() -> confirmChatGpt(null));
-        if (lookup.chatGpt.active() != null && lookup.chatGpt.active().enabled()) {
+        var active = lookup.chatGpt.active();
+        if (active != null && active.enabled()) {
+            labels.add("Kết nối lại tài khoản đang chọn");
+            actions.add(() -> confirmChatGpt(active));
             labels.add("Ngắt phiên ChatGPT đang chọn");
             actions.add(lookup::disconnectChatGpt);
         }

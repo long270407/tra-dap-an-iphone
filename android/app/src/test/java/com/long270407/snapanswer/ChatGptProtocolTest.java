@@ -66,6 +66,15 @@ public final class ChatGptProtocolTest {
         assertEquals("subscription_sharing_usage_limit_exceeded", error.code);
     }
 
+    @Test public void readsFinalAnswerWhenThereAreNoTextDeltas() throws Exception {
+        String completed = event("{\"type\":\"response.completed\",\"response\":{\"output\":["
+                + "{\"type\":\"message\",\"role\":\"assistant\",\"content\":["
+                + "{\"type\":\"output_text\",\"text\":\"1. B\"}]}]}}");
+        assertEquals("1. B", ChatGptApi.readAnswer(reader(completed)));
+        assertThrows(ChatGptApi.RequestError.class, () -> ChatGptApi.readAnswer(reader(
+                event("{\"type\":\"response.completed\",\"response\":{\"output\":[]}}"))));
+    }
+
     private static String signedIdentity(long expiry) throws Exception {
         JSONObject header = new JSONObject().put("alg", "RS256").put("kid", "fixture");
         JSONObject claims = new JSONObject().put("iss", ChatGptApi.ISSUER).put("aud", "oaiapp_fixture")

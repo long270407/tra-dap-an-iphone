@@ -18,6 +18,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.DisplayMetrics;
+import android.view.Display;
 import android.view.WindowManager;
 
 import java.nio.ByteBuffer;
@@ -67,16 +68,23 @@ public final class ScreenCaptureService extends Service {
     private void begin(Intent consent) {
         if (!capturing) return;
         try {
-            WindowManager windows = getSystemService(WindowManager.class);
+            Display screen = getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
+            if (screen == null) {
+                complete(null);
+                return;
+            }
             int width;
             int height;
             if (Build.VERSION.SDK_INT >= 30) {
+                WindowManager windows = createDisplayContext(screen)
+                        .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION, null)
+                        .getSystemService(WindowManager.class);
                 Rect bounds = windows.getMaximumWindowMetrics().getBounds();
                 width = bounds.width();
                 height = bounds.height();
             } else {
                 DisplayMetrics metrics = new DisplayMetrics();
-                windows.getDefaultDisplay().getRealMetrics(metrics);
+                screen.getRealMetrics(metrics);
                 width = metrics.widthPixels;
                 height = metrics.heightPixels;
             }

@@ -13,6 +13,8 @@ import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -214,6 +216,8 @@ final class Lookup {
     private static String errorMessage(Exception exception, String fallback) {
         if (exception instanceof ChatGptApi.RequestError) return exception.getMessage();
         if (exception instanceof ChatGptApi.ResponseError error) return error.userMessage();
+        if (exception instanceof SocketTimeoutException) return "ChatGPT phản hồi quá lâu. Hãy thử lại.";
+        if (exception instanceof UnknownHostException) return "Không kết nối được máy chủ ChatGPT. Hãy kiểm tra Internet.";
         return fallback;
     }
 

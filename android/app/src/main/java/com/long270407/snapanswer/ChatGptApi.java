@@ -115,8 +115,8 @@ final class ChatGptApi {
                     case "response.output_text.delta" -> answer.append(event.optString("delta"));
                     case "response.completed" -> {
                         String text = answer.toString().trim();
-                        if (text.isEmpty()) throw new RequestError("ChatGPT chưa trả về đáp án.");
-                        return text;
+                        if (!text.isEmpty()) return text;
+                        return completedAnswer(event.optJSONObject("response"));
                     }
                     case "error", "response.failed", "response.incomplete" -> {
                         JSONObject response = event.optJSONObject("response");
@@ -127,6 +127,27 @@ final class ChatGptApi {
             }
         }
         throw new RequestError("Kết nối ChatGPT bị ngắt trước khi có đáp án đầy đủ.");
+    }
+
+    private static String completedAnswer(JSONObject response) throws RequestError {
+        JSONArray output = response == null ? null : response.optJSONArray("output");
+        StringBuilder answer = new StringBuilder();
+        for (int item = 0; output != null && item < output.length(); item++) {
+            JSONObject message = output.optJSONObject(item);
+            if (message == null || !"message".equals(message.optString("type"))
+                    || !"assistant".equals(message.optString("role"))) continue;
+            JSONArray content = message.optJSONArray("content");
+            for (int part = 0; content != null && part < content.length(); part++) {
+                JSONObject block = content.optJSONObject(part);
+                if (block != null && "output_text".equals(block.optString("type"))) {
+                    if (answer.length() > 0) answer.append('\n');
+                    answer.append(block.optString("text"));
+                }
+            }
+        }
+        String text = answer.toString().trim();
+        if (text.isEmpty()) throw new RequestError("ChatGPT chưa trả về đáp án.");
+        return text;
     }
 
     private static HttpURLConnection request(String address) throws Exception {

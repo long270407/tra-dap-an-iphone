@@ -14,10 +14,15 @@ public final class CaptureActivity extends Activity {
         super.onCreate(savedState);
         if (savedState != null) return;
         MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
-        Intent consent = Build.VERSION.SDK_INT >= 34
-                ? manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
-                : manager.createScreenCaptureIntent();
-        startActivityForResult(consent, CONSENT);
+        try {
+            Intent consent = Build.VERSION.SDK_INT >= 34
+                    ? manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+                    : manager.createScreenCaptureIntent();
+            startActivityForResult(consent, CONSENT);
+        } catch (RuntimeException exception) {
+            Lookup.get(this).captureFailed("Không mở được hộp thoại chụp màn hình. Hãy chụp bằng phím máy rồi chia sẻ vào SnapAnswer.");
+            finish();
+        }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
