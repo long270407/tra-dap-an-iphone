@@ -2,7 +2,7 @@
 
 SnapAnswer tra nhanh câu hỏi trắc nghiệm từ màn hình bằng ChatGPT. Ứng dụng nhận dạng chữ ngay trên điện thoại, gửi phần chữ đến OpenAI và hiện đáp án ngắn, ví dụ **1. B**.
 
-**[Tải SnapAnswer Android 0.3.0 đã ký](https://github.com/long270407/tra-dap-an-iphone/releases/download/android-v0.3.0/SnapAnswer-Android-0.3.0.apk)**
+**[Tải SnapAnswer Android 0.3.1 đã ký](https://github.com/long270407/tra-dap-an-iphone/releases/download/android-v0.3.1/SnapAnswer-Android-0.3.1.apk)**
 
 ## Cài và bật nút chụp nhanh
 
@@ -13,7 +13,7 @@ SnapAnswer tra nhanh câu hỏi trắc nghiệm từ màn hình bằng ChatGPT. 
 
 Bạn cũng có thể chọn một ảnh có sẵn hoặc chia sẻ ảnh vào SnapAnswer, sửa chữ nhận dạng nếu cần rồi chọn **Tra bằng ChatGPT**.
 
-Chỉ chữ nhận dạng được gửi đến OpenAI. Nếu OpenAI chưa cấp quyền dùng gói cho phiên đăng nhập, SnapAnswer sẽ báo trạng thái. Để xem hạn mức, chọn **Quản lý lượt ChatGPT**. [Điều kiện sử dụng gói ChatGPT](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+Chỉ chữ nhận dạng được gửi đến OpenAI. Nếu OpenAI chưa cấp quyền dùng gói cho phiên đăng nhập, SnapAnswer sẽ báo trạng thái. Nếu ứng dụng báo lỗi phiên, vào **Quản lý tài khoản ChatGPT → Kết nối lại tài khoản đang chọn**. Để xem hạn mức, chọn **Quản lý lượt ChatGPT**. [Điều kiện sử dụng gói ChatGPT](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
 
 ## Biên dịch và kiểm tra
 
