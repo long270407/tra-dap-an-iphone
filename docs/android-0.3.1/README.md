@@ -27,3 +27,15 @@ Cả hai lần ứng dụng đều đọc được câu hỏi và đủ bốn l�
 | Đà Nẵng | Đà Nắng |
 
 Lỗi còn tồn tại ở bản 0.3.1. Khi chọn ảnh, người dùng có thể sửa lại chữ trước khi gửi.
+
+## Chụp nhanh từ ứng dụng khác
+
+Trên giả lập chưa đăng nhập ChatGPT, chọn **Thiết lập nút chụp nhanh** và cấp quyền thông báo. Thêm ô SnapAnswer vào Cài đặt nhanh (trong lần thử này dùng ADB để thêm ô).
+
+| Thao tác | Kết quả quan sát |
+| --- | --- |
+| Mở Cài đặt Android, chạm ô SnapAnswer và hủy yêu cầu chụp | Quay về Cài đặt. Không còn phiên chia sẻ màn hình. |
+| Chạm lại ô SnapAnswer, chọn toàn màn hình và bắt đầu | SnapAnswer nhận dạng được các mục trong Cài đặt và hiển thị [thông báo yêu cầu kết nối ChatGPT](qa-tile.png). |
+| Kiểm tra sau khi chụp bằng `adb shell dumpsys media_projection` | Kết quả `null`, phiên chia sẻ đã dừng. |
+
+Không thấy lỗi ứng dụng bị văng trong nhật ký `adb logcat -b crash` ở lần thử này.
