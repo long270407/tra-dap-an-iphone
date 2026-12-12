@@ -11,3 +11,19 @@ Ngày 12/12/2026, thử [APK phát hành](https://github.com/long270407/tra-dap-
 - Cài đặt APK thành công. Lần mở đầu tiên mất 1,244 giây theo `am start -W`.
 
 Chưa kiểm tra trên điện thoại thật, đăng nhập ChatGPT, quyền dùng gói hoặc nhận đáp án từ dịch vụ thực tế.
+
+## Nhận dạng tiếng Việt từ ảnh
+
+1. Tải [ảnh câu hỏi mẫu](qa-input.png) vào thư mục Download của thiết bị.
+2. Mở SnapAnswer, nhấn **Chọn ảnh màn hình** và chọn ảnh vừa tải.
+3. Đối chiếu ô **Câu hỏi** với ảnh gốc. Chọn lại cùng ảnh để kiểm tra khả năng lặp lại.
+
+Cả hai lần ứng dụng đều đọc được câu hỏi và đủ bốn lựa chọn. [Kết quả trên màn hình](qa-ocr.png) có ba lỗi dấu.
+
+| Ảnh gốc | Chữ nhận dạng |
+| --- | --- |
+| gì? | gi? |
+| Huế | Huể |
+| Đà Nẵng | Đà Nắng |
+
+Lỗi còn tồn tại ở bản 0.3.1. Khi chọn ảnh, người dùng có thể sửa lại chữ trước khi gửi.
